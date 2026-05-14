@@ -1,0 +1,61 @@
+### 创建内容并提交审核
+POST http://localhost:8080/api/contents
+Content-Type: application/json
+
+{
+  "authorId": 10001,
+  "title": "AIGC 视频内容分发策略复盘",
+  "summary": "从审核、标签、召回和互动信号四个角度复盘内容分发链路。",
+  "coverUrl": "",
+  "body": "这是一篇示例内容。发布后先进入 AI 审核，审核通过后写入 Elasticsearch，并进入推荐候选池。",
+  "tags": ["AIGC", "推荐", "审核"],
+  "publishNow": true
+}
+
+### 查询审核任务，复制 requestId
+GET http://localhost:8080/api/reviews/tasks?contentId=1
+
+### 模拟 AI 审核通过回调
+POST http://localhost:8080/api/reviews/callbacks
+Content-Type: application/json
+X-Callback-Secret: dev-callback-secret
+
+{
+  "requestId": "mock-1-1710000000000",
+  "contentId": 1,
+  "passed": true,
+  "riskScore": 0.02,
+  "reason": "内容安全，允许分发",
+  "labels": ["normal"]
+}
+
+### 内容列表
+GET http://localhost:8080/api/contents?status=APPROVED&page=0&size=20
+
+### 搜索内容
+GET http://localhost:8080/api/contents?keyword=AIGC&page=0&size=20
+
+### 内容详情
+GET http://localhost:8080/api/contents/1
+
+### 点赞或取消点赞
+POST http://localhost:8080/api/contents/1/likes?userId=10001
+
+### 收藏或取消收藏
+POST http://localhost:8080/api/contents/1/favorites?userId=10001
+
+### 评论
+POST http://localhost:8080/api/contents/1/comments
+Content-Type: application/json
+
+{
+  "userId": 10002,
+  "body": "这篇内容的审核链路讲得很清楚。"
+}
+
+### 游标分页加载评论
+GET http://localhost:8080/api/contents/1/comments?size=10
+
+### 推荐 feed
+GET http://localhost:8080/api/recommendations/feed?size=10
+
